@@ -10,7 +10,7 @@ It accepts any key size between 128 and 256 bits, and can produce a result of an
 context = "Examples"
 message = "Arbitrary data to hash"
 
-hash = Hydro::Hash.hash(message, context);
+hash = Hydro::Hash.hash(Hydro::Hash::BYTES, message, context);
 ```
 
 ## Single-part example with a key
@@ -19,9 +19,9 @@ hash = Hydro::Hash.hash(message, context);
 context = "Examples"
 message = "Arbitrary data to hash"
 
-key = Hydro::Hash.keygen
+key = Hydro::Hash.keygen(Hydro::Hash::KEYBYTES)
 
-hash = Hydro::Hash.hash(message, context, key)
+hash = Hydro::Hash.hash(Hydro::Hash::BYTES, message, context, key)
 ```
 
 ## Multi-part example with a key
@@ -31,11 +31,11 @@ context = "Examples"
 message1 = "Arbitrary data to hash"
 message2 = "is longer than expected"
 
-key = Hydro::Hash.keygen
+key = Hydro::Hash.keygen(Hydro::Hash::KEYBYTES)
 state = Hydro::Hash.new(context, key)
 state.update(message1)
-state.update(message2)
-hash = state.final
+state << message2 # << is a alias for update
+hash = state.final(Hydro::Hash::BYTES)
 ```
 
 ## Purpose
@@ -51,13 +51,13 @@ Sample use cases:
 This API requires a context. Refer to the documentation on [[contexts|Contexts]] for more information.
 
 ```ruby
-key = Hydro::Hash.keygen(key_len = Hydro::Hash::KEYBYTES)
+key = Hydro::Hash.keygen(key_len)
 ```
 
 The `Hydro::Hash.keygen` function creates a secret key of size `key_len` suitable for use with the `Hydro::Hash*` API.
 
 ```ruby
-out = Hydro::Hash.hash(in, ctx, key = nil, out_len = Hydro::Hash::BYTES)
+out = Hydro::Hash.hash(out_len, in, ctx, key = nil)
 ```
 
 The `Hydro::Hash.hash()` function puts a fingerprint of the message `in` into `out`.
@@ -82,7 +82,7 @@ state = Hydro::Hash.new(ctx, key = nil)
 
 Hydro::Hash#update(in)
 
-out = Hydro::Hash#final(out_len = Hydro::Hash::Bytes)
+out = Hydro::Hash#final(out_len)
 ```
 
 The message doesn't have to be provided as a single chunk. The `hash` operation also supports a streaming API.
